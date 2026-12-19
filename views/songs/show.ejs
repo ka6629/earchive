@@ -6,6 +6,25 @@
 
 <p>登録日:<%= song.created_at.toLocaleDateString('ja-JP') %></p>
 
+<h2>聴いた記録</h2>
+
+<p>記録日<%= listens.length %></p>
+
+<% if (listens.length > 0) { %>
+  <p>はじめて記録した日：<%= listens[listens.length - 1].listened_on.toLocaleDateString('ja-JP') %></p>
+  <p>最後に記録した日：<%= listens[0].listened_on.toLocaleDateString('ja-JP') %></p>
+<% } %>
+
+<ul>
+  <% listens.forEach((listen) => { %>
+    <li><%= listen.listened_on.toLocaleDateString('ja-JP') %></li>
+  <% }) %>
+</ul>
+
+<form action="/songs/<%= song.id %>/listens" method="POST">
+  <button type="submit">今日も聴いた</button>
+</form>
+
 <a href = '/songs/<%= song.id %>/edit'>編集する</a>
 
 <form action="/songs/<%= song.id %>/delete" method="POST" onsubmit="return confirm('この曲を削除しますか？')">

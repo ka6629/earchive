@@ -9,6 +9,10 @@ type Song = RowDataPacket & {
   created_at?: Date;
 }; 
 
+type Listen = RowDataPacket & {
+  listened_on: Date;
+};
+
 const app = express();
 const PORT = 3000;
 
@@ -74,7 +78,12 @@ app.get('/songs/:id', async (req, res) => {
         return res.status(404).send('曲が見つかりません');
     }
     const song = rows[0];
-    res.render('songs/show', {title: song.title,song});
+    const[listens] = await pool.query<Listen[]>(
+        'SELECT listened_on FROM listens WHERE song_id = ? ORDER BY listened_on DESC',
+        [id]
+    );
+
+    res.render('songs/show', {title: song.title, song, listens});
 });
 
 app.get('/songs/:id/edit', async (req, res) => {
@@ -92,6 +101,14 @@ app.post('/songs/:id/update', async (req, res) => {
     const { title, artist_name } = req.body;
     await pool.query('UPDATE songs SET title = ?, artist_name = ? WHERE id = ?',
         [title, artist_name, id]
+    );
+    res.redirect(`/songs/${id}`);
+});
+
+app.post('/songs/:id/listens', async(req, res) => {
+    const{ id } = req.params;
+    await pool.query('INSERT IGNORE INTO listens (song_id, listened_on) VALUES (?, CURDATE())',
+        [id]
     );
     res.redirect(`/songs/${id}`);
 });
