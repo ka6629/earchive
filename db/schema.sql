@@ -28,4 +28,5 @@ CREATE TABLE listens(
     listened_on DATE NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (song_id) REFERENCES songs(id) ON DELETE CASCADE
+    UNIQUE (song_id, listened_on),
     );
